@@ -4,7 +4,8 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { createOrder, listOrders } from "./api"
+import { createOrder, getOrder, listOrders } from "./api"
+import { isUuid } from "./customer"
 import type { CreateOrderPayload, OrderStatus } from "./types"
 
 export function useOrders(page: number, status?: OrderStatus) {
@@ -12,6 +13,14 @@ export function useOrders(page: number, status?: OrderStatus) {
     queryKey: ["orders", { page, status }],
     queryFn: () => listOrders({ page, status }),
     placeholderData: keepPreviousData,
+  })
+}
+
+export function useOrder(id: string) {
+  return useQuery({
+    queryKey: ["order", id],
+    queryFn: () => getOrder(id),
+    enabled: isUuid(id),
   })
 }
 
