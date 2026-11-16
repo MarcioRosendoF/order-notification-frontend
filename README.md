@@ -8,6 +8,8 @@
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 [![CI](https://github.com/MarcioRosendoF/order-notification-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/MarcioRosendoF/order-notification-frontend/actions/workflows/ci.yml)
 
+![Order Notifications app](docs/screenshot.png)
+
 [Português](#portugues) | [English](#english)
 
 ---
