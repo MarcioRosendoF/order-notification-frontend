@@ -2,10 +2,11 @@ import { Link, useParams } from "react-router-dom"
 import { getErrorMessage, getErrorStatus } from "../api"
 import { OrderItemsTable } from "../components/OrderItemsTable"
 import { PageTitle } from "../components/PageTitle"
+import { StatusActions } from "../components/StatusActions"
 import { StatusBadge } from "../components/StatusBadge"
 import { isUuid } from "../customer"
 import { formatMoney } from "../format"
-import { useOrder } from "../queries"
+import { useOrder, useUpdateOrderStatus } from "../queries"
 
 function OrderNotFound() {
   return (
@@ -27,6 +28,7 @@ export function OrderDetail() {
   const { id } = useParams()
   const orderId = isUuid(id) ? id : ""
   const order = useOrder(orderId)
+  const updateStatus = useUpdateOrderStatus(orderId)
 
   if (orderId === "") return <OrderNotFound />
 
@@ -92,6 +94,21 @@ export function OrderDetail() {
           </p>
         </div>
       </div>
+
+      {updateStatus.isError && (
+        <div
+          role="alert"
+          className="mt-4 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+        >
+          {getErrorMessage(updateStatus.error)}
+        </div>
+      )}
+
+      <StatusActions
+        status={data.status}
+        isPending={updateStatus.isPending}
+        onChangeStatus={(next) => updateStatus.mutate(next)}
+      />
 
       <OrderItemsTable items={data.items} />
 

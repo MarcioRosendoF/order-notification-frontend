@@ -1,3 +1,4 @@
+import { statusLabel } from "../status"
 import type { OrderStatus } from "../types"
 
 const styles: Record<OrderStatus, string> = {
@@ -11,7 +12,7 @@ export function StatusBadge({ status }: { status: OrderStatus }) {
     <span
       className={`inline-flex rounded px-2 py-0.5 text-xs font-medium ${styles[status]}`}
     >
-      {status}
+      {statusLabel(status)}
     </span>
   )
 }

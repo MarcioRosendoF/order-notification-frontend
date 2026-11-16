@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { createOrder, getOrder, listOrders } from "./api"
+import { createOrder, getOrder, listOrders, updateOrderStatus } from "./api"
 import { isUuid } from "./customer"
 import type { CreateOrderPayload, OrderStatus } from "./types"
 
@@ -30,5 +30,18 @@ export function useCreateOrder() {
   return useMutation({
     mutationFn: (payload: CreateOrderPayload) => createOrder(payload),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["orders"] }),
+  })
+}
+
+export function useUpdateOrderStatus(id: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (status: OrderStatus) => updateOrderStatus(id, status),
+    onSuccess: (order) => {
+      queryClient.setQueryData(["order", order.id], order)
+      queryClient.invalidateQueries({ queryKey: ["orders"] })
+      queryClient.invalidateQueries({ queryKey: ["notifications"] })
+    },
   })
 }
