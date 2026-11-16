@@ -30,7 +30,10 @@ export function OrderDetail() {
   const orderId = isUuid(id) ? id : ""
   const order = useOrder(orderId)
   const updateStatus = useUpdateOrderStatus(orderId)
-  const notifications = useNotifications({ orderId })
+  const notifications = useNotifications({
+    orderId: orderId === "" ? undefined : orderId,
+    enabled: orderId !== "",
+  })
 
   if (orderId === "") return <OrderNotFound />
 

@@ -46,10 +46,19 @@ export function useUpdateOrderStatus(id: string) {
   })
 }
 
-export function useNotifications({ orderId }: { orderId?: string }) {
+export function useNotifications({
+  page = 0,
+  orderId,
+  enabled = true,
+}: {
+  page?: number
+  orderId?: string
+  enabled?: boolean
+}) {
   return useQuery({
-    queryKey: ["notifications", { orderId }],
-    queryFn: () => listNotifications({ page: 0, orderId }),
+    queryKey: ["notifications", { page, orderId }],
+    queryFn: () => listNotifications({ page, orderId }),
     refetchInterval: 5000,
+    enabled,
   })
 }
