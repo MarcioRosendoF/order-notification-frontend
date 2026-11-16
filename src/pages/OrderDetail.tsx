@@ -1,12 +1,13 @@
 import { Link, useParams } from "react-router-dom"
 import { getErrorMessage, getErrorStatus } from "../api"
+import { NotificationList } from "../components/NotificationList"
 import { OrderItemsTable } from "../components/OrderItemsTable"
 import { PageTitle } from "../components/PageTitle"
 import { StatusActions } from "../components/StatusActions"
 import { StatusBadge } from "../components/StatusBadge"
 import { isUuid } from "../customer"
-import { formatMoney } from "../format"
-import { useOrder, useUpdateOrderStatus } from "../queries"
+import { formatDateTime, formatMoney } from "../format"
+import { useNotifications, useOrder, useUpdateOrderStatus } from "../queries"
 
 function OrderNotFound() {
   return (
@@ -29,6 +30,7 @@ export function OrderDetail() {
   const orderId = isUuid(id) ? id : ""
   const order = useOrder(orderId)
   const updateStatus = useUpdateOrderStatus(orderId)
+  const notifications = useNotifications({ orderId })
 
   if (orderId === "") return <OrderNotFound />
 
@@ -111,6 +113,42 @@ export function OrderDetail() {
       />
 
       <OrderItemsTable items={data.items} />
+
+      <section className="mt-8">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-gray-600">
+            Notifications
+          </h2>
+          {notifications.isFetching && !notifications.isPending && (
+            <span className="text-xs text-gray-500">Updating…</span>
+          )}
+        </div>
+
+        {notifications.isPending ? (
+          <p className="mt-2 text-sm text-gray-600">Loading notifications…</p>
+        ) : notifications.isError ? (
+          <div
+            role="alert"
+            className="mt-2 rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800"
+          >
+            <p>{getErrorMessage(notifications.error)}</p>
+            <button
+              type="button"
+              onClick={() => notifications.refetch()}
+              className="mt-2 rounded border border-red-300 px-3 py-1 text-sm hover:bg-red-100"
+            >
+              Try again
+            </button>
+          </div>
+        ) : (
+          <>
+            <NotificationList notifications={notifications.data.content} />
+            <p className="mt-2 text-xs text-gray-500">
+              Updated at {formatDateTime(notifications.dataUpdatedAt)}
+            </p>
+          </>
+        )}
+      </section>
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <Link

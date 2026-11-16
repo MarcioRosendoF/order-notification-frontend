@@ -4,7 +4,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { createOrder, getOrder, listOrders, updateOrderStatus } from "./api"
+import { createOrder, getOrder, listNotifications, listOrders, updateOrderStatus } from "./api"
 import { isUuid } from "./customer"
 import type { CreateOrderPayload, OrderStatus } from "./types"
 
@@ -43,5 +43,13 @@ export function useUpdateOrderStatus(id: string) {
       queryClient.invalidateQueries({ queryKey: ["orders"] })
       queryClient.invalidateQueries({ queryKey: ["notifications"] })
     },
+  })
+}
+
+export function useNotifications({ orderId }: { orderId?: string }) {
+  return useQuery({
+    queryKey: ["notifications", { orderId }],
+    queryFn: () => listNotifications({ page: 0, orderId }),
+    refetchInterval: 5000,
   })
 }
